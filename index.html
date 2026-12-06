@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B6B5D">
+<title>مصاريف المطعم</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F3EC;--card:#fff;--ink:#1D1B16;--mut:#6B665C;--line:#E4DFD3;--teal:#0B6B5D;--amber:#B4530A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;font-size:15px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+h1,h2{margin:0}
+.page{max-width:480px;margin:0 auto;padding:24px 20px 120px;display:flex;flex-direction:column;gap:14px}
+.center{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--mut)}
+.muted{color:var(--mut);font-size:13px}
+.head{display:flex;align-items:center;justify-content:space-between}
+.head h1{font-size:24px;font-weight:700;line-height:1.3}
+.head>div{display:flex;flex-direction:column;gap:2px}
+.icon{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;padding:0}
+.mbar{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px}
+.mbar .icon{border:0}
+.mlabel{font-weight:600}
+.hero{background:var(--teal);color:#fff;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.hero .s13{font-size:13px;opacity:.9}
+.big{font-size:38px;font-weight:700;line-height:1.2;display:block}
+.two{display:flex;border-top:1px solid rgba(255,255,255,.28);padding-top:12px}
+.two>div{flex:1;display:flex;flex-direction:column;gap:2px}
+.two span{font-size:12px;opacity:.9}
+.two b{font-size:17px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px}
+.donutcard{padding:16px;display:flex;align-items:center;gap:16px}
+.donut{position:relative;width:112px;height:112px;flex:none}
+.donut svg{transform:rotate(-90deg)}
+.donut .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut .mid span{font-size:11px;color:var(--mut)}
+.donut .mid b{font-size:15px}
+.legend{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px}
+.legend div{display:flex;align-items:center;gap:8px;font-size:13px}
+.legend i{width:10px;height:10px;border-radius:3px;flex:none}
+.legend span{flex:1}
+.legend b{font-weight:600}
+.sec{display:flex;align-items:center;justify-content:space-between}
+.sec h2{font-size:16px;font-weight:700}
+.link{border:0;background:none;color:var(--teal);font-weight:600;font-size:13px;min-height:44px;padding:0 4px}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #EEE9DD}
+.row:last-child{border-bottom:0}
+.rico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.rtxt{flex:1;min-width:0;display:flex;flex-direction:column}
+.rtxt b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rtxt span{font-size:12px;color:var(--mut)}
+.ramt{font-weight:600;font-size:15px;color:var(--amber);white-space:nowrap}
+.ramt.inc{color:var(--teal)}
+.del{width:40px;height:40px;border:0;background:none;color:var(--mut);display:flex;align-items:center;justify-content:center;border-radius:50%;flex:none}
+.empty{padding:28px 16px;text-align:center;color:var(--mut);background:#fff;border:1px dashed #CFC8B8;border-radius:20px}
+.note{background:#FFF4E5;border:1px solid #F0D5AE;color:#7A4A0B;border-radius:14px;padding:10px 14px;font-size:13px}
+.stats{display:flex;gap:10px}
+.stat{flex:1;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.stat span{font-size:12px;color:var(--mut)}
+.stat b{font-size:15px}
+.bars{padding:16px;display:flex;flex-direction:column;gap:14px}
+.bar .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.track{height:8px;border-radius:4px;background:#EDE8DC}
+.track i{display:block;height:8px;border-radius:4px}
+.outline{height:48px;border-radius:14px;border:1.5px solid var(--teal);background:#fff;color:var(--teal);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.primary{height:56px;border-radius:16px;border:0;background:var(--amber);color:#fff;font-size:17px;font-weight:600;width:100%}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.navin{max-width:480px;margin:0 auto;height:72px;display:flex;align-items:center;padding:0 8px}
+.navin>*{flex:1}
+.tab{min-height:56px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--mut);font-size:12px}
+.tab.on{color:var(--teal);font-weight:600}
+.fabw{display:flex;justify-content:center}
+.fab{width:56px;height:56px;border-radius:50%;border:0;background:var(--amber);color:#fff;display:flex;align-items:center;justify-content:center;margin-top:-30px;box-shadow:0 6px 16px rgba(180,83,10,.35)}
+.overlay{position:fixed;inset:0;background:rgba(29,27,22,.45);z-index:10}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:480px;max-height:94dvh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:18px 20px calc(20px + env(safe-area-inset-bottom));z-index:11;display:flex;flex-direction:column;gap:14px}
+.shead{display:flex;align-items:center;justify-content:space-between}
+.shead h2{font-size:20px;font-weight:700}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label,.lbl{font-size:14px;font-weight:600}
+.field input{height:48px;border:1px solid #D6D0C2;border-radius:14px;background:#fff;padding:0 14px;width:100%}
+.amountbox{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px 18px}
+.amountbox label{font-size:13px;color:var(--mut);font-weight:400}
+.amt{display:flex;align-items:center;gap:10px}
+.amt span{font-size:30px;font-weight:600;color:var(--mut)}
+.field .amt input{border:0;background:transparent;font-size:42px;font-weight:700;padding:0;height:60px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:40px;padding:0 16px;border-radius:20px;border:1px solid #D6D0C2;background:#fff;font-size:14px}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.seg{display:flex;gap:4px;padding:4px;border-radius:16px;background:#E9E4D8}
+.seg button{flex:1;height:44px;border:0;border-radius:12px;background:transparent;color:#4F4A40;font-size:14px;font-weight:500}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.login{max-width:380px;margin:0 auto;min-height:100dvh;padding:24px 20px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.login h1{font-size:26px;font-weight:700}
+.err{color:#B3261E;font-size:13px}
+.primary.teal{background:var(--teal)}
+.primary:disabled{opacity:.6}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============ الإعدادات ============
+   اترك الحقول فارغة = وضع تجريبي (البيانات تُحفظ على الجهاز فقط).
+   عبّئها من Firebase Console > Project settings > Your apps > Web app */
+var FIREBASE_CONFIG = {
+  apiKey: '',
+  authDomain: '',
+  databaseURL: '',
+  projectId: '',
+  appId: ''
+};
+
+var MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var CATS = ['مواد خام','رواتب','إيجار','كهرباء ووقود','صيانة','تسويق','نقل وتوصيل','أخرى'];
+var COLORS = {'مواد خام':'#B4530A','رواتب':'#0B6B5D','إيجار':'#3D4A5C','كهرباء ووقود':'#8A6D1F','صيانة':'#6B4E8C','تسويق':'#B0486B','نقل وتوصيل':'#2F6F9F','أخرى':'#9A8A6A','مبيعات':'#0B6B5D'};
+function catColor(k){ return COLORS[k] || '#9A8A6A'; }
+
+var ICONS = {
+  home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+  chart:'<path d="M5 20v-7M12 20V5M19 20V10"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  out:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10"/>',
+  chevR:'<path d="M9 6l6 6-6 6"/>',
+  chevL:'<path d="M15 6l-6 6 6 6"/>',
+  down:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  tag:'<path d="M3 12V4h8l10 10-8 8z"/><path d="M7.5 8h.01"/>'
+};
+function ic(n, s){
+  s = s || 24;
+  return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[n]+'</svg>';
+}
+
+function $(s){ return document.querySelector(s); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function money(n){
+  var v = Math.round(Math.abs(n) * 100) / 100;
+  return (n < 0 ? '−' : '') + '₪ ' + v.toLocaleString('en-US');
+}
+function iso(d){ return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+function todayISO(){ return iso(new Date()); }
+function num(v){
+  var s = String(v || '').replace(/[٠-٩]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace('٫', '.').replace(',', '.');
+  return parseFloat(s);
+}
+function shiftMonth(m, d){
+  var p = m.split('-').map(Number);
+  var dt = new Date(p[0], p[1] - 1 + d, 1);
+  return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
+}
+function monthLabel(m){ var p = m.split('-'); return MONTHS[Number(p[1]) - 1] + ' ' + p[0]; }
+function dateLabel(s){
+  if (s === todayISO()) return 'اليوم';
+  if (s === iso(new Date(Date.now() - 864e5))) return 'أمس';
+  var p = s.split('-');
+  return Number(p[2]) + ' ' + MONTHS[Number(p[1]) - 1];
+}
+
+var state = {
+  mode: 'local', user: null, ready: false, tab: 'home',
+  month: todayISO().slice(0, 7), items: [], sheet: false, form: null,
+  login: { email: '', pass: '' }, authErr: '', busy: false
+};
+var store = null;
+
+function newForm(){ return { type: 'expense', amount: '', cat: CATS[0], date: todayISO(), method: 'cash', note: '' }; }
+
+/* ============ التخزين ============ */
+function localStore(){
+  var KEY = 'resto_expenses_v1', cb = null;
+  function load(){ try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+  function saveAll(l){ localStorage.setItem(KEY, JSON.stringify(l)); if (cb) cb(l); }
+  return {
+    start: function(f){ cb = f; cb(load()); },
+    add: function(e){ var l = load(); e.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); l.push(e); saveAll(l); },
+    remove: function(id){ saveAll(load().filter(function(x){ return x.id !== id; })); },
+    stop: function(){ cb = null; }
+  };
+}
+function fbStore(uid){
+  var ref = firebase.database().ref('expenses/' + uid);
+  return {
+    start: function(cb){
+      ref.on('value', function(s){
+        var v = s.val() || {};
+        cb(Object.keys(v).map(function(id){ var x = v[id]; x.id = id; return x; }));
+      });
+    },
+    add: function(e){ return ref.push(e); },
+    remove: function(id){ return ref.child(id).remove(); },
+    stop: function(){ ref.off(); }
+  };
+}
+function startStore(){
+  store.start(function(list){ state.items = list; render(); });
+}
+
+/* ============ الحسابات ============ */
+function calc(){
+  var list = state.items.filter(function(i){ return (i.date || '').indexOf(state.month) === 0; })
+    .sort(function(a, b){ return b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0); });
+  var totalExp = 0, totalInc = 0, byCat = {}, nExp = 0;
+  list.forEach(function(i){
+    if (i.type === 'income') totalInc += i.amount;
+    else { totalExp += i.amount; nExp++; byCat[i.category] = (byCat[i.category] || 0) + i.amount; }
+  });
+  return { list: list, totalExp: totalExp, totalInc: totalInc, profit: totalInc - totalExp, byCat: byCat, nExp: nExp };
+}
+
+/* ============ العرض ============ */
+function head(title){
+  var d = new Date();
+  return '<header class="head"><div><span class="muted">'+DAYS[d.getDay()]+'، '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()+'</span><h1>'+title+'</h1></div>'
+    + (state.mode === 'cloud' ? '<button class="icon" data-act="logout" aria-label="تسجيل الخروج">'+ic('out',20)+'</button>' : '')
+    + '</header>';
+}
+function monthBar(){
+  return '<div class="mbar"><button class="icon" data-act="prev" aria-label="الشهر السابق">'+ic('chevR')+'</button>'
+    + '<span class="mlabel">'+monthLabel(state.month)+'</span>'
+    + '<button class="icon" data-act="next" aria-label="الشهر التالي">'+ic('chevL')+'</button></div>';
+}
+function row(i, withDel){
+  var inc = i.type === 'income', col = catColor(i.category);
+  return '<div class="row"><div class="rico" style="background:'+col+'1f;color:'+col+'">'+ic('tag',20)+'</div>'
+    + '<div class="rtxt"><b>'+esc(i.note || i.category)+'</b><span>'+esc(i.category)+' · '+dateLabel(i.date)+'</span></div>'
+    + '<span class="ramt'+(inc ? ' inc' : '')+'">'+(inc ? '+ ' : '')+money(i.amount)+'</span>'
+    + (withDel ? '<button class="del" data-act="del" data-v="'+esc(i.id)+'" aria-label="حذف">'+ic('trash',20)+'</button>' : '')
+    + '</div>';
+}
+function empty(){ return '<div class="empty">لا توجد حركات في هذا الشهر.<br>اضغط زر + لإضافة أول مصروف.</div>'; }
+
+function donut(c){
+  var C = 2 * Math.PI * 40, off = 0, svg = '';
+  var segs = Object.keys(c.byCat).map(function(k){ return [k, c.byCat[k]]; }).sort(function(a, b){ return b[1] - a[1]; });
+  if (!c.totalExp) svg = '<circle cx="50" cy="50" r="40" fill="none" stroke="#E4DFD3" stroke-width="16"></circle>';
+  segs.forEach(function(s){
+    var len = s[1] / c.totalExp * C;
+    svg += '<circle cx="50" cy="50" r="40" fill="none" stroke="'+catColor(s[0])+'" stroke-width="16" stroke-dasharray="'+len.toFixed(2)+' '+C.toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'"></circle>';
+    off += len;
+  });
+  var legend = segs.slice(0, 5).map(function(s){
+    return '<div><i style="background:'+catColor(s[0])+'"></i><span>'+esc(s[0])+'</span><b>'+money(s[1])+'</b></div>';
+  }).join('') || '<span class="muted">لا توجد مصاريف بعد</span>';
+  return '<section class="card donutcard"><div class="donut"><svg width="112" height="112" viewBox="0 0 100 100" role="img" aria-label="توزيع المصاريف حسب التصنيف">'+svg+'</svg>'
+    + '<div class="mid"><span>المصاريف</span><b>'+Math.round(c.totalExp).toLocaleString('en-US')+'</b></div></div><div class="legend">'+legend+'</div></section>';
+}
+
+function viewHome(c){
+  var recent = c.list.slice(0, 5);
+  return head('ملخص المصاريف')
+    + (state.mode === 'local' ? '<div class="note">وضع تجريبي: البيانات محفوظة على هذا الجهاز فقط.</div>' : '')
+    + monthBar()
+    + '<section class="hero"><div><span class="s13">صافي الربح هذا الشهر</span><b class="big">'+money(c.profit)+'</b></div>'
+    + '<div class="two"><div><span>المبيعات</span><b>'+money(c.totalInc)+'</b></div><div><span>المصاريف</span><b>'+money(c.totalExp)+'</b></div></div></section>'
+    + donut(c)
+    + '<div class="sec"><h2>آخر الحركات</h2><button class="link" data-act="tab" data-v="list">عرض الكل</button></div>'
+    + (recent.length ? '<div class="card rows">'+recent.map(function(r){ return row(r, false); }).join('')+'</div>' : empty());
+}
+function viewList(c){
+  return head('المصاريف') + monthBar()
+    + (c.list.length ? '<div class="card rows">'+c.list.map(function(r){ return row(r, true); }).join('')+'</div>' : empty());
+}
+function viewReports(c){
+  var segs = Object.keys(c.byCat).map(function(k){ return [k, c.byCat[k]]; }).sort(function(a, b){ return b[1] - a[1]; });
+  var now = new Date(), isCur = state.month === todayISO().slice(0, 7);
+  var p = state.month.split('-').map(Number);
+  var days = isCur ? now.getDate() : new Date(p[0], p[1], 0).getDate();
+  var bars = segs.map(function(s){
+    var pct = Math.round(s[1] / c.totalExp * 100);
+    return '<div class="bar"><div class="top"><span>'+esc(s[0])+' <span class="muted">· '+pct+'%</span></span><b>'+money(s[1])+'</b></div>'
+      + '<div class="track"><i style="width:'+pct+'%;background:'+catColor(s[0])+'"></i></div></div>';
+  }).join('');
+  return head('التقارير') + monthBar()
+    + '<div class="stats"><div class="stat"><span>عدد المصاريف</span><b>'+c.nExp+'</b></div>'
+    + '<div class="stat"><span>أعلى تصنيف</span><b>'+(segs.length ? esc(segs[0][0]) : '—')+'</b></div>'
+    + '<div class="stat"><span>متوسط يومي</span><b>'+money(c.totalExp / days)+'</b></div></div>'
+    + '<div class="sec"><h2>المصاريف حسب التصنيف</h2></div>'
+    + (segs.length ? '<div class="card bars">'+bars+'</div>' : empty())
+    + '<button class="outline" data-act="csv">'+ic('down',20)+'<span>تصدير Excel (CSV)</span></button>';
+}
+function viewLogin(){
+  return '<form class="login" data-form="login"><h1>مصاريف المطعم</h1><span class="muted">سجّل الدخول للمتابعة</span>'
+    + '<div class="field"><label for="em">البريد الإلكتروني</label><input id="em" type="email" data-l="email" autocomplete="username" value="'+esc(state.login.email)+'"></div>'
+    + '<div class="field"><label for="pw">كلمة المرور</label><input id="pw" type="password" data-l="pass" autocomplete="current-password" value="'+esc(state.login.pass)+'"></div>'
+    + (state.authErr ? '<div class="err" role="alert">'+esc(state.authErr)+'</div>' : '')
+    + '<button class="primary teal" type="submit"'+(state.busy ? ' disabled' : '')+'>'+(state.busy ? 'جارٍ الدخول...' : 'دخول')+'</button></form>';
+}
+function seg(act, opts, cur){
+  return opts.map(function(o){ return '<button type="button" class="'+(cur === o[0] ? 'on' : '')+'" data-act="'+act+'" data-v="'+o[0]+'">'+o[1]+'</button>'; }).join('');
+}
+function sheet(){
+  var f = state.form, inc = f.type === 'income';
+  return '<div class="overlay" data-act="closeAdd"></div>'
+    + '<div class="sheet" role="dialog" aria-modal="true" aria-label="إضافة حركة">'
+    + '<div class="shead"><h2>'+(inc ? 'إضافة إيراد' : 'إضافة مصروف')+'</h2><button class="icon" data-act="closeAdd" aria-label="إغلاق">'+ic('close',20)+'</button></div>'
+    + '<div class="seg">'+seg('ftype', [['expense','مصروف'],['income','إيراد (مبيعات)']], f.type)+'</div>'
+    + '<div class="field amountbox"><label for="amt">المبلغ</label><div class="amt"><span>₪</span><input id="amt" data-f="amount" inputmode="decimal" autocomplete="off" placeholder="0" value="'+esc(f.amount)+'"></div></div>'
+    + (inc ? '' : '<div class="field"><span class="lbl">التصنيف</span><div class="chips">'
+        + CATS.map(function(k){ return '<button type="button" class="chip'+(f.cat === k ? ' on' : '')+'" data-act="fcat" data-v="'+esc(k)+'">'+esc(k)+'</button>'; }).join('')
+        + '</div></div>')
+    + '<div class="field"><label for="dt">التاريخ</label><input id="dt" type="date" data-f="date" value="'+esc(f.date)+'"></div>'
+    + '<div class="field"><span class="lbl">طريقة الدفع</span><div class="seg">'+seg('fmethod', [['cash','نقداً'],['transfer','تحويل / محفظة']], f.method)+'</div></div>'
+    + '<div class="field"><label for="nt">ملاحظة (اختياري)</label><input id="nt" data-f="note" maxlength="120" placeholder="مثال: خضار ولحوم من المورد" value="'+esc(f.note)+'"></div>'
+    + '<button class="primary" data-act="save">حفظ</button></div>';
+}
+function nav(){
+  function tab(id, label, icon){ return '<button class="tab'+(state.tab === id ? ' on' : '')+'" data-act="tab" data-v="'+id+'">'+ic(icon)+'<span>'+label+'</span></button>'; }
+  return '<nav class="nav" aria-label="التنقل الرئيسي"><div class="navin">'
+    + tab('home', 'الرئيسية', 'home') + tab('list', 'المصاريف', 'list')
+    + '<div class="fabw"><button class="fab" data-act="add" aria-label="إضافة مصروف">'+ic('plus',26)+'</button></div>'
+    + tab('reports', 'التقارير', 'chart')
+    + '</div></nav>';
+}
+function render(){
+  var app = $('#app'), y = window.pageYOffset || 0;
+  if (!state.ready) { app.innerHTML = '<div class="center">جارٍ التحميل...</div>'; return; }
+  if (!state.user) { app.innerHTML = viewLogin(); return; }
+  var c = calc();
+  var body = state.tab === 'list' ? viewList(c) : state.tab === 'reports' ? viewReports(c) : viewHome(c);
+  app.innerHTML = '<main class="page">'+body+'</main>'+nav()+(state.sheet ? sheet() : '');
+  if (y && !state.sheet) { try { window.scrollTo(0, y); } catch (e) {} }
+}
+
+/* ============ الإجراءات ============ */
+var toastT;
+function toast(msg){
+  var t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+function save(){
+  var f = state.form, amt = num(f.amount);
+  if (!(amt > 0)) { toast('أدخل مبلغاً صحيحاً'); return; }
+  if (!f.date) { toast('اختر التاريخ'); return; }
+  var rec = { type: f.type, amount: amt, category: f.type === 'income' ? 'مبيعات' : f.cat, date: f.date, method: f.method, note: f.note.trim(), createdAt: Date.now() };
+  var p = store.add(rec);
+  if (p && p.catch) p.catch(function(){ toast('تعذّر الحفظ، تحقق من الاتصال'); });
+  state.sheet = false; state.month = f.date.slice(0, 7);
+  render(); toast('تم الحفظ');
+}
+function exportCSV(){
+  var c = calc();
+  if (!c.list.length) { toast('لا توجد بيانات للتصدير'); return; }
+  function q(s){ return '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"'; }
+  var rows = [['التاريخ','النوع','التصنيف','المبلغ','طريقة الدفع','ملاحظة']].concat(c.list.map(function(i){
+    return [i.date, i.type === 'income' ? 'إيراد' : 'مصروف', i.category, i.amount, i.method === 'transfer' ? 'تحويل / محفظة' : 'نقداً', i.note || ''];
+  }));
+  var csv = '﻿' + rows.map(function(r){ return r.map(q).join(','); }).join('\r\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'expenses-' + state.month + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+}
+function doLogin(){
+  var e = state.login.email.trim(), p = state.login.pass;
+  if (!e || !p) { state.authErr = 'أدخل البريد وكلمة المرور'; render(); return; }
+  state.busy = true; state.authErr = ''; render();
+  firebase.auth().signInWithEmailAndPassword(e, p).catch(function(){
+    state.authErr = 'بيانات الدخول غير صحيحة';
+  }).then(function(){ state.busy = false; render(); });
+}
+function logout(){
+  if (store && store.stop) store.stop();
+  firebase.auth().signOut();
+}
+
+document.addEventListener('click', function(e){
+  var t = e.target.closest('[data-act]'); if (!t) return;
+  var a = t.dataset.act, v = t.dataset.v;
+  if (a === 'tab') { state.tab = v; render(); window.scrollTo(0, 0); }
+  else if (a === 'prev') { state.month = shiftMonth(state.month, -1); render(); }
+  else if (a === 'next') { state.month = shiftMonth(state.month, 1); render(); }
+  else if (a === 'add') { state.form = newForm(); state.sheet = true; render(); setTimeout(function(){ var el = $('#amt'); if (el) el.focus(); }, 60); }
+  else if (a === 'closeAdd') { state.sheet = false; render(); }
+  else if (a === 'ftype') { state.form.type = v; render(); }
+  else if (a === 'fcat') { state.form.cat = v; render(); }
+  else if (a === 'fmethod') { state.form.method = v; render(); }
+  else if (a === 'save') save();
+  else if (a === 'del') { if (confirm('حذف هذه الحركة؟')) { var p = store.remove(v); if (p && p.catch) p.catch(function(){ toast('تعذّر الحذف'); }); } }
+  else if (a === 'csv') exportCSV();
+  else if (a === 'logout') logout();
+});
+document.addEventListener('input', function(e){
+  var t = e.target;
+  if (t.dataset.f && state.form) state.form[t.dataset.f] = t.value;
+  if (t.dataset.l) state.login[t.dataset.l] = t.value;
+});
+document.addEventListener('submit', function(e){
+  if (e.target.dataset.form === 'login') { e.preventDefault(); doLogin(); }
+});
+
+/* ============ التشغيل ============ */
+function loadScript(src){
+  return new Promise(function(res, rej){
+    var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s);
+  });
+}
+function boot(){
+  if (!FIREBASE_CONFIG.apiKey) {
+    state.mode = 'local'; state.user = { uid: 'local' }; store = localStore(); state.ready = true;
+    startStore(); render(); return;
+  }
+  state.mode = 'cloud'; render();
+  var v = '10.12.2', base = 'https://www.gstatic.com/firebasejs/' + v + '/firebase-';
+  loadScript(base + 'app-compat.js')
+    .then(function(){ return loadScript(base + 'auth-compat.js'); })
+    .then(function(){ return loadScript(base + 'database-compat.js'); })
+    .then(function(){
+      firebase.initializeApp(FIREBASE_CONFIG);
+      firebase.auth().onAuthStateChanged(function(u){
+        if (store && store.stop) store.stop();
+        state.ready = true; state.items = [];
+        if (u) { state.user = u; state.login.pass = ''; store = fbStore(u.uid); startStore(); }
+        else { state.user = null; store = null; }
+        render();
+      });
+    })
+    .catch(function(){ $('#app').innerHTML = '<div class="center">تعذّر تحميل الخدمة. تأكد من الاتصال بالإنترنت.</div>'; });
+}
+boot();
+
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
+})();
+</script>
+</body>
+</html>
