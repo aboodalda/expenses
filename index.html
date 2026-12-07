@@ -177,7 +177,7 @@ function dateLabel(s){
 var state = {
   mode: 'local', user: null, ready: false, tab: 'home',
   month: todayISO().slice(0, 7), items: [], sheet: false, form: null,
-  login: { email: '', pass: '' }, authErr: '', busy: false
+  login: { email: '', pass: '' }, authErr: '', busy: false, pending: 0
 };
 var store = null;
 
@@ -195,22 +195,77 @@ function localStore(){
     stop: function(){ cb = null; }
   };
 }
-function fbStore(uid){
-  var ref = firebase.database().ref('expenses/' + uid);
+/* تخزين سحابي يعمل بدون إنترنت:
+   - كل حركة تُكتب أولاً في طابور محلي (localStorage) وتظهر فوراً
+   - الطابور يُرسل لـ Firebase تلقائياً عند توفر الاتصال (المعرّف ثابت فلا تتكرر الحركات)
+   - آخر نسخة من بيانات الخادم محفوظة محلياً لتظهر عند فتح التطبيق بدون نت */
+function cloudStore(uid, withServer){
+  var K = 'resto_cloud_' + uid, cb = null, flushing = false;
+  var ref = null, connRef = null, valFn = null, connFn = null;
+  function rd(n){ try { return JSON.parse(localStorage.getItem(K + '_' + n) || '[]'); } catch (e) { return []; } }
+  function wr(n, v){ try { localStorage.setItem(K + '_' + n, JSON.stringify(v)); } catch (e) {} }
+  var server = rd('cache'), queue = rd('queue');
+  function view(){
+    var m = {};
+    server.forEach(function(x){ m[x.id] = x; });
+    queue.forEach(function(op){
+      if (op.t === 'add') { var r = {}; for (var k in op.rec) r[k] = op.rec[k]; r.id = op.id; m[op.id] = r; }
+      else delete m[op.id];
+    });
+    return Object.keys(m).map(function(k){ return m[k]; });
+  }
+  function emit(){ if (cb) cb(view()); }
+  function flush(){
+    if (flushing || !queue.length || !ref) return;
+    flushing = true;
+    var op = queue[0];
+    var p = op.t === 'add' ? ref.child(op.id).set(op.rec) : ref.child(op.id).remove();
+    p.then(function(){ queue.shift(); wr('queue', queue); flushing = false; emit(); flush(); },
+           function(){ flushing = false; });
+  }
   return {
-    start: function(cb){
-      ref.on('value', function(s){
+    start: function(f){
+      cb = f; emit();
+      if (!withServer) return;
+      var db = firebase.database();
+      ref = db.ref('expenses/' + uid);
+      valFn = ref.on('value', function(s){
         var v = s.val() || {};
-        cb(Object.keys(v).map(function(id){ var x = v[id]; x.id = id; return x; }));
+        server = Object.keys(v).map(function(id){ var x = v[id]; x.id = id; return x; });
+        wr('cache', server); emit();
       });
+      connRef = db.ref('.info/connected');
+      connFn = connRef.on('value', function(s){ if (s.val() === true) flush(); });
+      flush();
     },
-    add: function(e){ return ref.push(e); },
-    remove: function(id){ return ref.child(id).remove(); },
-    stop: function(){ ref.off(); }
+    add: function(rec){
+      var id = ref ? ref.push().key : Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      queue.push({ t: 'add', id: id, rec: rec }); wr('queue', queue); emit(); flush();
+    },
+    remove: function(id){
+      var i = -1;
+      queue.forEach(function(op, k){ if (op.t === 'add' && op.id === id && !(flushing && k === 0)) i = k; });
+      if (i >= 0) queue.splice(i, 1); else queue.push({ t: 'del', id: id });
+      wr('queue', queue); emit(); flush();
+    },
+    pending: function(){ return queue.length; },
+    stop: function(){
+      cb = null;
+      if (ref && valFn) ref.off('value', valFn);
+      if (connRef && connFn) connRef.off('value', connFn);
+      ref = null; connRef = null;
+    }
   };
 }
 function startStore(){
-  store.start(function(list){ state.items = list; render(); });
+  store.start(function(list){ state.items = list; state.pending = store.pending ? store.pending() : 0; render(); });
+}
+function statusNote(){
+  if (state.mode === 'local') return '<div class="note">وضع تجريبي: البيانات محفوظة على هذا الجهاز فقط.</div>';
+  var off = !navigator.onLine, n = state.pending;
+  if (!off && !n) return '';
+  return '<div class="note" role="status">' + (off ? 'غير متصل بالإنترنت. كمّل التسجيل عادي وستتزامن البيانات تلقائياً عند رجوع الاتصال.' : 'جارٍ مزامنة البيانات...')
+    + (n ? ' (' + n + ' بانتظار المزامنة)' : '') + '</div>';
 }
 
 /* ============ الحسابات ============ */
@@ -266,7 +321,7 @@ function donut(c){
 function viewHome(c){
   var recent = c.list.slice(0, 5);
   return head('ملخص المصاريف')
-    + (state.mode === 'local' ? '<div class="note">وضع تجريبي: البيانات محفوظة على هذا الجهاز فقط.</div>' : '')
+    + statusNote()
     + monthBar()
     + '<section class="hero"><div><span class="s13">صافي الربح هذا الشهر</span><b class="big">'+money(c.profit)+'</b></div>'
     + '<div class="two"><div><span>المبيعات</span><b>'+money(c.totalInc)+'</b></div><div><span>المصاريف</span><b>'+money(c.totalExp)+'</b></div></div></section>'
@@ -275,7 +330,7 @@ function viewHome(c){
     + (recent.length ? '<div class="card rows">'+recent.map(function(r){ return row(r, false); }).join('')+'</div>' : empty());
 }
 function viewList(c){
-  return head('المصاريف') + monthBar()
+  return head('المصاريف') + statusNote() + monthBar()
     + (c.list.length ? '<div class="card rows">'+c.list.map(function(r){ return row(r, true); }).join('')+'</div>' : empty());
 }
 function viewReports(c){
@@ -288,7 +343,7 @@ function viewReports(c){
     return '<div class="bar"><div class="top"><span>'+esc(s[0])+' <span class="muted">· '+pct+'%</span></span><b>'+money(s[1])+'</b></div>'
       + '<div class="track"><i style="width:'+pct+'%;background:'+catColor(s[0])+'"></i></div></div>';
   }).join('');
-  return head('التقارير') + monthBar()
+  return head('التقارير') + statusNote() + monthBar()
     + '<div class="stats"><div class="stat"><span>عدد المصاريف</span><b>'+c.nExp+'</b></div>'
     + '<div class="stat"><span>أعلى تصنيف</span><b>'+(segs.length ? esc(segs[0][0]) : '—')+'</b></div>'
     + '<div class="stat"><span>متوسط يومي</span><b>'+money(c.totalExp / days)+'</b></div></div>'
@@ -378,6 +433,7 @@ function doLogin(){
   }).then(function(){ state.busy = false; render(); });
 }
 function logout(){
+  if (typeof firebase === 'undefined') { toast('تسجيل الخروج يحتاج اتصالاً بالإنترنت'); return; }
   if (store && store.stop) store.stop();
   firebase.auth().signOut();
 }
@@ -419,6 +475,8 @@ function boot(){
     startStore(); render(); return;
   }
   state.mode = 'cloud'; render();
+  window.addEventListener('online', render);
+  window.addEventListener('offline', render);
   var v = '10.12.2', base = 'https://www.gstatic.com/firebasejs/' + v + '/firebase-';
   loadScript(base + 'app-compat.js')
     .then(function(){ return loadScript(base + 'auth-compat.js'); })
@@ -428,12 +486,25 @@ function boot(){
       firebase.auth().onAuthStateChanged(function(u){
         if (store && store.stop) store.stop();
         state.ready = true; state.items = [];
-        if (u) { state.user = u; state.login.pass = ''; store = fbStore(u.uid); startStore(); }
-        else { state.user = null; store = null; }
+        if (u) {
+          state.user = u; state.login.pass = '';
+          try { localStorage.setItem('resto_last_uid', u.uid); } catch (e) {}
+          store = cloudStore(u.uid, true); startStore();
+        } else {
+          state.user = null; store = null;
+          try { localStorage.removeItem('resto_last_uid'); } catch (e) {}
+        }
         render();
       });
     })
-    .catch(function(){ $('#app').innerHTML = '<div class="center">تعذّر تحميل الخدمة. تأكد من الاتصال بالإنترنت.</div>'; });
+    .catch(function(){
+      /* تعذّر تحميل Firebase (بدون نت ولم تُخزَّن سكربتاته بعد): نفتح على النسخة المحلية إن وُجد مستخدم سابق */
+      var last = null;
+      try { last = localStorage.getItem('resto_last_uid'); } catch (e) {}
+      if (!last) { $('#app').innerHTML = '<div class="center">تعذّر تحميل الخدمة. تأكد من الاتصال بالإنترنت.</div>'; return; }
+      state.user = { uid: last }; store = cloudStore(last, false); state.ready = true; startStore(); render();
+      window.addEventListener('online', function(){ location.reload(); });
+    });
 }
 boot();
 
